@@ -17,6 +17,7 @@ Usage:
 """
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass, asdict
 
@@ -39,7 +40,7 @@ CHECKS = [
           "Name the data controller (legal entity) and give a working contact channel for privacy requests."),
     Check("purposes", "Purposes of processing", "أغراض المعالجة",
           "PDPL Art. 10-12", "High",
-          ["purpose", "purposes", "we use your data to", "الغرض", "أغراض المعالجة", "نستخدم بياناتك"],
+          ["purpose", "purposes", "we use your data to", "to provide our services", "collect this data to", "الغرض", "أغراض المعالجة", "نستخدم بياناتك"],
           "List each processing purpose specifically; avoid vague 'improving services' only."),
     Check("lawful_basis", "Lawful basis / consent", "الأساس النظامي / الموافقة",
           "PDPL Art. 5-6", "High",
@@ -59,7 +60,7 @@ CHECKS = [
           "Explain rights: know, access, correct, destroy, withdraw consent, complain — and how to exercise them."),
     Check("retention", "Retention period / destruction", "مدة الاحتفاظ والإتلاف",
           "PDPL Art. 18, 24", "High",
-          ["retention", "retain", "how long we keep", "destruction", "الاحتفاظ", "مدة الحفظ", "إتلاف البيانات", "حذف البيانات بعد"],
+          ["retention", "retain", "retained", "retains", "how long we keep", "destruction", "الاحتفاظ", "مدة الحفظ", "إتلاف البيانات", "حذف البيانات بعد"],
           "Give retention periods or criteria per category and the destruction method."),
     Check("sharing_third_parties", "Sharing with third parties / processors", "المشاركة مع أطراف ثالثة",
           "PDPL Art. 15, 23", "High",
@@ -75,7 +76,7 @@ CHECKS = [
           "Describe organisational/technical safeguards at a high level (encryption, access control, training)."),
     Check("breach_notification", "Breach notification", "الإشعار عن التسرب",
           "PDPL Art. 20; Implementing Regulation (breach)", "High",
-          ["data breach", "breach notification", "incident", "تسرب البيانات", "اختراق", "الإبلاغ عن حادثة", "إشعار التسرب"],
+          ["data breach", "breach notification", "personal data breach", "security incident involving personal data", "تسرب البيانات", "اختراق", "الإبلاغ عن حادثة", "إشعار التسرب"],
           "Commit to notifying SDAIA and affected data subjects within the regulatory timelines."),
     Check("children", "Children's data", "بيانات الأطفال",
           "PDPL Art. 6; Implementing Regulation", "Medium",
@@ -100,11 +101,20 @@ CHECKS = [
 ]
 
 
+def _matches(keyword: str, low: str) -> bool:
+    """English keywords match whole words only (so 'endpoint' != 'dpo').
+    Arabic keywords stay substring matches because prefixes attach to words."""
+    k = keyword.lower()
+    if k.isascii():
+        return re.search(r"(?<!\w)" + re.escape(k) + r"(?!\w)", low) is not None
+    return k in low
+
+
 def analyse(text: str):
-    low = text.lower()
+    low = re.sub(r"\s+", " ", text.lower())
     results = []
     for c in CHECKS:
-        found = [k for k in c.keywords if k.lower() in low]
+        found = [k for k in c.keywords if _matches(k, low)]
         results.append({**asdict(c), "status": "mentioned" if found else "gap", "evidence": found[:3]})
     return results
 
@@ -143,9 +153,13 @@ def main():
     ap.add_argument("--out", help="Write report to this path instead of stdout")
     args = ap.parse_args()
     try:
-        text = open(args.file, encoding="utf-8").read()
-    except OSError as e:
+        with open(args.file, encoding="utf-8-sig") as f:
+            text = f.read()
+    except (OSError, UnicodeDecodeError) as e:
         print(f"Cannot read {args.file}: {e}", file=sys.stderr)
+        return 1
+    if not text.strip():
+        print(f"{args.file} is empty; nothing to check.", file=sys.stderr)
         return 1
     if len(text.strip()) < 200:
         print("Warning: document is very short; results may be unreliable.", file=sys.stderr)
@@ -153,7 +167,12 @@ def main():
     output = (json.dumps({"source": args.file, "results": results}, ensure_ascii=False, indent=2)
               if args.format == "json" else report_md(results, args.file))
     if args.out:
-        open(args.out, "w", encoding="utf-8").write(output)
+        try:
+            with open(args.out, "w", encoding="utf-8") as f:
+                f.write(output)
+        except OSError as e:
+            print(f"Cannot write {args.out}: {e}", file=sys.stderr)
+            return 1
         print(f"Report written to {args.out}")
     else:
         print(output)

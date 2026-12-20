@@ -42,8 +42,8 @@ No dependencies. Python 3.9+.
 
 Running it on the fictional sample policy in `examples/`:
 
-- **Coverage score:** 31% (5/16 checks mentioned)
-- **Gaps found:** 11 (7 High, 4 Medium) — including lawful basis,
+- **Coverage score:** 38% (6/16 checks mentioned)
+- **Gaps found:** 10 (6 High, 4 Medium) — including lawful basis,
   data-subject rights, retention, cross-border transfer, and breach
   notification, each with its PDPL reference and a fix recommendation.
 
@@ -51,8 +51,9 @@ Full sample report: [`reports/sample_report.md`](reports/sample_report.md)
 
 ## Results
 
-- First-pass review of a short policy: **seconds**, versus a manual
-  read-through measured in tens of minutes.
+- First-pass review of a short policy takes **seconds** to run; a careful
+  manual read-through of the same document typically takes far longer
+  (estimate, not yet benchmarked on real documents).
 - Every gap is tied to a PDPL reference so a reviewer can verify and act
   without re-researching the law.
 
@@ -60,9 +61,25 @@ Full sample report: [`reports/sample_report.md`](reports/sample_report.md)
 
 - Keyword-based: paraphrased or implied compliance may be missed, and a
   keyword mention does not prove the clause is legally sufficient.
+  Known examples from testing:
+  - Negation is not understood: "We do **not** have a data protection
+    officer" still counts as DPO coverage.
+  - English keywords match whole words only (`endpoint` does not match
+    `dpo`), and phrases split across lines are normalised before matching.
+  - Generic words are deliberately excluded: "incident" alone does not
+    count as breach-notification coverage.
 - Article references are pointers for verification, not legal citations to
   rely on in a filing.
 - Plain text input only (PDF/Word extraction is on the roadmap).
+
+## Tests
+
+```bash
+python3 test_pdpl_gap_checker.py   # or: python3 -m pytest -q
+```
+
+Covers whole-word matching, line-split phrases, Arabic keywords, the
+sample-policy score, and empty-file handling.
 
 ## Roadmap
 
