@@ -10,13 +10,17 @@ each with the PDPL reference, a severity level, and a recommended action.
 > professional. Keyword matching can miss wording or flag false gaps; verify
 > every finding against the official PDPL text published by SDAIA.
 
-## The problem
+## Why I built this
 
-Manual PDPL reviews of privacy policies are slow and inconsistent: the same
-missing items (retention periods, data-subject rights, cross-border
-transfer disclosure, breach notification…) are rediscovered document after
-document. This checker gives a reviewer a structured first pass in seconds,
-so human time goes to judgement, not searching.
+I work in IT support, and privacy questions kept landing on my desk: is this
+policy missing something? Where does PDPL actually require that? Reading a
+policy line by line against the law is slow, and I kept checking the same
+items — retention, data-subject rights, cross-border transfer, breach
+notification.
+
+So I wrote a small script that does the boring first pass for me. It does
+not replace a lawyer or a privacy officer. It just points at what looks
+missing, with the article reference, so a human can judge.
 
 ## How it works
 
@@ -48,6 +52,17 @@ Running it on the fictional sample policy in `examples/`:
   notification, each with its PDPL reference and a fix recommendation.
 
 Full sample report: [`reports/sample_report.md`](reports/sample_report.md)
+
+## What I learned testing it
+
+- Keyword matching lies if you let it: `endpoint` matched `dpo`, and
+  `childhood` matched `child`. English keywords now match whole words only.
+- Real files are messy: empty files, BOM markers, and non-UTF-8 text used
+  to crash the script. They now fail with a clear message.
+- A phrase split across two lines (`to provide / our services`) was missed
+  until I normalised whitespace before matching.
+- It still does not understand negation. That limitation is documented
+  below and tracked as an xfail test, not hidden.
 
 ## Results
 
