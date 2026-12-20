@@ -40,7 +40,7 @@ CHECKS = [
           "Name the data controller (legal entity) and give a working contact channel for privacy requests."),
     Check("purposes", "Purposes of processing", "أغراض المعالجة",
           "PDPL Art. 10-12", "High",
-          ["purpose", "purposes", "we use your data to", "to provide our services", "collect this data to", "الغرض", "أغراض المعالجة", "نستخدم بياناتك"],
+          ["purpose", "purposes", "we use your data to", "to provide our services", "in order to", "for the purpose of", "purposes for which", "الغرض", "أغراض المعالجة", "نستخدم بياناتك"],
           "List each processing purpose specifically; avoid vague 'improving services' only."),
     Check("lawful_basis", "Lawful basis / consent", "الأساس النظامي / الموافقة",
           "PDPL Art. 5-6", "High",

@@ -60,3 +60,14 @@ if __name__ == "__main__":
             fn()
             print(f"PASS {name}")
     print("All tests passed.")
+
+
+def test_negation_known_limitation():
+    # Known limitation (documented in README): negation is not understood,
+    # so "We do not have a DPO" still counts as DPO coverage.
+    # Tracked here so a future LLM second pass can flip this expectation.
+    try:
+        import pytest
+    except ImportError:
+        return  # plain-python runner: limitation documented, nothing to assert
+    pytest.xfail("Known limitation: negation not understood (see README)")
