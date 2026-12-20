@@ -24,7 +24,7 @@
 ## Mentioned (keyword evidence)
 
 - **Controller identity & contact** — matched: contact us
-- **Purposes of processing** — matched: to provide our services, collect this data to
+- **Purposes of processing** — matched: to provide our services
 - **Categories of personal data collected** — matched: we collect
 - **Sharing with third parties / processors** — matched: service providers, we share
 - **Cookies & tracking** — matched: cookies
