@@ -1,0 +1,25 @@
+Privacy Policy — Safa Dental Clinic (fictional, new example)
+
+Safa Dental Clinic is the data controller. Contact us at
+privacy@safadental.example. Our Data Protection Officer is available at
+dpo@safadental.example.
+
+We collect your name, national ID, phone number, and medical history
+including health data about your treatment. We use your data to book
+appointments and provide dental care, based on your consent and our
+contract with you. You can withdraw consent at any time.
+
+Your rights include the right to access your records, correct them, and
+request erasure when treatment ends. If you are unhappy, you may complain
+to SDAIA.
+
+We retain medical records for 10 years as required, then destruction is
+carried out securely. We share data with insurance companies and lab
+service providers. We do not transfer data outside the Kingdom.
+
+We protect records with encryption and access control. If a personal data
+breach occurs, we will notify SDAIA and affected patients. Children's data
+is processed only with guardian consent. Our website uses cookies for
+appointment booking.
+
+Last updated: 21 December 2026.
